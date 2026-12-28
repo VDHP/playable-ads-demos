@@ -117,11 +117,13 @@ export class JumpDash extends Component {
     private rngState = 1337;
 
     onLoad (): void {
+        // FIXED_WIDTH only fits when the screen is at least as tall as the 720x1280 stage
         const frame = view.getFrameSize();
-        const policy = frame.width > frame.height
-            ? ResolutionPolicy.FIXED_HEIGHT
-            : ResolutionPolicy.FIXED_WIDTH;
-        view.setDesignResolutionSize(DESIGN_W, DESIGN_H, policy);
+        const tall = frame.width / frame.height <= DESIGN_W / DESIGN_H;
+        view.setDesignResolutionSize(
+            DESIGN_W, DESIGN_H,
+            tall ? ResolutionPolicy.FIXED_WIDTH : ResolutionPolicy.FIXED_HEIGHT,
+        );
         this.buildWorld();
         input.on(Input.EventType.TOUCH_START, this.onTouch, this);
     }
