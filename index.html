@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playable Ads Demo — Cocos Creator</title>
+<meta name="description" content="2 demo Playable Ads build bằng Cocos Creator 3.8.8: dưới 2MB, 1 file HTML, có endcard CTA.">
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #131a33;
+    --card: #18213d;
+    --line: #263255;
+    --fg: #eaf0ff;
+    --dim: #9aa8c7;
+    --acc: #2ee6a8;
+    --acc2: #ffcd4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 50% -10%, #1d2a52 0%, var(--bg) 60%);
+    color: var(--fg);
+    font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { text-align: center; margin-bottom: 40px; }
+  .kicker {
+    display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--acc); border: 1px solid rgba(46,230,168,.35); border-radius: 999px;
+    padding: 5px 14px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(26px, 5vw, 40px); margin: 0 0 12px; line-height: 1.2; }
+  header p { color: var(--dim); margin: 0 auto; max-width: 680px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .card {
+    background: linear-gradient(180deg, var(--card) 0%, var(--bg2) 100%);
+    border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card h2 { margin: 0; font-size: 22px; }
+  .tag { color: var(--dim); font-size: 14px; margin: -6px 0 0; }
+  ul { margin: 0; padding-left: 20px; color: var(--dim); font-size: 14.5px; }
+  li { margin: 4px 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .pill {
+    font-size: 12.5px; color: var(--fg); background: rgba(255,255,255,.06);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  }
+  .row { display: flex; gap: 16px; align-items: center; margin-top: auto; padding-top: 8px; }
+  .play {
+    flex: 1; display: inline-block; text-align: center; text-decoration: none;
+    background: var(--acc); color: #04241a; font-weight: 700; font-size: 16px;
+    padding: 13px 18px; border-radius: 12px; transition: transform .12s ease, filter .12s ease;
+  }
+  .play:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .qr { text-align: center; }
+  .qr img { width: 96px; height: 96px; background: #fff; padding: 6px; border-radius: 10px; display: block; }
+  .qr span { display: block; font-size: 11px; color: var(--dim); margin-top: 6px; }
+  section { margin-top: 44px; }
+  h3 { font-size: 20px; margin: 0 0 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .panel ol { margin: 0; padding-left: 22px; }
+  .panel li { color: var(--dim); margin: 7px 0; }
+  .panel li b { color: var(--fg); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; width: 34%; }
+  tr:last-child td, tr:last-child th { border-bottom: 0; }
+  footer { margin-top: 44px; text-align: center; color: var(--dim); font-size: 14px; }
+  a.src { color: var(--acc); text-decoration: none; }
+  a.src:hover { text-decoration: underline; }
+  code { background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Cocos Creator 3.8.8 · Web build · &lt; 2 MB</div>
+    <h1>2 demo Playable Ads</h1>
+    <p>
+      Dựng hoàn toàn bằng script + code: scene 2D viết tay, build CLI headless,
+      đóng gói 1 file HTML chuẩn ad network. Không dùng asset ảnh/audio —
+      toàn bộ đồ họa vẽ bằng <code>cc.Graphics</code>.
+    </p>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Jump Dash</h2>
+      <p class="tag">One-tap endless runner</p>
+      <ul>
+        <li>Tap để nhảy, giữ nhịp double-jump</li>
+        <li>Gai / khối chạy tới, tốc độ tăng theo điểm</li>
+        <li>Va chạm → endcard: SCORE / BEST / <b>PLAY NOW</b></li>
+      </ul>
+      <div class="meta">
+        <span class="pill">1 file HTML 1.8 MB</span>
+        <span class="pill">zip 0.45 MB</span>
+        <span class="pill">720×1280 dọc</span>
+      </div>
+      <div class="row">
+        <a class="play" href="demos/jump-dash/index.html">▶ Chơi ngay</a>
+        <div class="qr">
+          <img src="assets/qr-jump-dash.svg" alt="QR Jump Dash">
+          <span>quét bằng điện thoại</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bubble Pop</h2>
+      <p class="tag">Tap accuracy · 20 giây</p>
+      <ul>
+        <li>Bong bóng xanh +10, vàng +50, combo tới x5</li>
+        <li>Bom đỏ trừ 1 mạng — 3 mạng, hết giờ hoặc hết mạng là kết thúc</li>
+        <li>Endcard: SCORE / BEST / <b>PLAY NOW</b></li>
+      </ul>
+      <div class="meta">
+        <span class="pill">1 file HTML 1.8 MB</span>
+        <span class="pill">zip 0.45 MB</span>
+        <span class="pill">720×1280 dọc</span>
+      </div>
+      <div class="row">
+        <a class="play" href="demos/bubble-pop/index.html">▶ Chơi ngay</a>
+        <div class="qr">
+          <img src="assets/qr-bubble-pop.svg" alt="QR Bubble Pop">
+          <span>quét bằng điện thoại</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <section>
+    <h3>Phạm vi công việc</h3>
+    <div class="panel">
+      <ol>
+        <li><b>Thiết kế cơ chế gameplay</b> — vòng lặp one-tap, đường cong độ khó, luật điểm/combo, màn endcard + CTA.</li>
+        <li><b>Code gameplay bằng TypeScript</b> trên Cocos Creator 3.8.8: <code>JumpDash.ts</code>, <code>BubblePop.ts</code> — xử lý input, va chạm, spawn, HUD, state machine.</li>
+        <li><b>Dựng project không cần GUI</b> — sinh scene 2D, meta, UUID và cấu hình module engine bằng script (<code>tools/gen_project.js</code>), build bằng CLI headless.</li>
+        <li><b>Đóng gói chuẩn ad network</b> — gộp toàn bộ build thành 1 file HTML duy nhất (virtual FS + shim fetch/XHR/script-inject), zip có <code>index.html</code> ở gốc, tắt splash, hook CTA (<code>FbPlayableAd.onCTAClick()</code>, <code>mraid.open()</code>).</li>
+        <li><b>Tối ưu dung lượng</b> — cắt module engine không dùng (spine, physics, tiled-map, audio…), engine bundle còn ~1.5 MB; không asset ảnh/audio.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h3>Thông số kỹ thuật</h3>
+    <div class="panel">
+      <table>
+        <tr><th>Engine</th><td>Cocos Creator 3.8.8 — build <code>web-mobile</code>, <code>debug=false</code></td></tr>
+        <tr><th>Dung lượng</th><td>1.8 MB (single HTML) / 0.45 MB (zip) — dưới hạn 2–5 MB của ad network</td></tr>
+        <tr><th>Asset</th><td>Không có ảnh/audio; đồ họa vẽ bằng <code>cc.Graphics</code>, chữ dùng system font</td></tr>
+        <tr><th>Điều khiển</th><td>Touch (mobile) + chuột (desktop, engine mô phỏng thành touch)</td></tr>
+        <tr><th>Hiển thị</th><td>Portrait 720×1280 (FIXED_WIDTH), tự chuyển FIXED_HEIGHT khi cửa sổ nằm ngang</td></tr>
+        <tr><th>Ad hooks</th><td><code>window.FbPlayableAd.onCTAClick()</code> · <code>window.mraid.open(url)</code> khi bấm CTA</td></tr>
+        <tr><th>Đã test</th><td>Chrome desktop + khung 450×800 (portrait), bản single-file chạy cả <code>file://</code>; console không lỗi</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Source code:
+    <a class="src" href="demo1-jumpdash/assets/scripts/JumpDash.ts">JumpDash.ts</a> ·
+    <a class="src" href="demo2-bubblepop/assets/scripts/BubblePop.ts">BubblePop.ts</a> ·
+    <a class="src" href="tools/pack.js">tools/pack.js</a> ·
+    <a class="src" href="README.md">README</a>
+    <br>
+    Build lại: <code>node tools/pack.js &lt;build/web-mobile&gt; &lt;dist&gt; &lt;tên&gt;</code>
+  </footer>
+
+</div>
+</body>
+</html>

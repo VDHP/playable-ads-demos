@@ -1,0 +1,13 @@
+# Cocos Creator caches / editor state
+demo1-jumpdash/library/
+demo1-jumpdash/temp/
+demo1-jumpdash/profiles/
+demo2-bubblepop/library/
+demo2-bubblepop/temp/
+demo2-bubblepop/profiles/
+demo1-jumpdash/build/
+demo2-bubblepop/build/
+
+# local agent state + personal notes (không publish)
+.reasonix/
+NOTES.md
