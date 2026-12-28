@@ -3,6 +3,13 @@
 2 demo playable ads tự dựng bằng **Cocos Creator 3.8.8 CLI** (không cần mở GUI),
 đã build, đóng gói theo chuẩn ad network và test thật trên Chrome.
 
+## Link chơi (GitHub Pages)
+
+- Landing + QR: https://vdhp.github.io/playable-ads-demos/
+- Jump Dash: https://vdhp.github.io/playable-ads-demos/demos/jump-dash/
+- Bubble Pop: https://vdhp.github.io/playable-ads-demos/demos/bubble-pop/
+- Source: https://github.com/VDHP/playable-ads-demos
+
 ## Deliverables (thứ để gửi đi)
 
 | Demo | Single-file HTML | ZIP (index.html ở gốc) |
