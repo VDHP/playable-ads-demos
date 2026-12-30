@@ -14,3 +14,6 @@ NOTES.md
 
 # git worktrees (devflow)
 .worktrees/
+
+# devflow state (runs, qa screenshots, chrome profile)
+.devflow/
