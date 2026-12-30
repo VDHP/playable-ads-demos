@@ -1,7 +1,7 @@
 {
-  "plugins": ["git-release"],
+  "plugins": ["cocos-playable", "git-release"],
   "dirs": { "tools": "tools", "state": ".devflow" },
-  "pipelines": { "deliver": ["version", "changelog", "release"] },
+  "pipelines": { "deliver": ["build", "pack", "publish-web", "version", "changelog", "release"] },
   "git": { "branch": "master", "remote": "origin", "skipCiMarker": "[skip ci]" },
   "timeouts": { "buildMs": 600000, "packMs": 180000, "qaProbeMs": 120000, "gitMs": 120000 },
   "telegram": { "envToken": "TELEGRAM_BOT_TOKEN", "envChat": "TELEGRAM_CHAT_ID" },
@@ -16,6 +16,12 @@
         "changelog": "demos/jump-dash/CHANGELOG.md"
       },
       "qa": { "maxBytes": 2097152, "minFrames": 60, "singleFileMinFrames": 30, "timeoutMs": 60000, "singleFile": true, "ignoreConsole": [] },
+      "cocos": {
+        "projectDir": "demo1-jumpdash",
+        "engine": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+        "sceneMeta": "assets/scene/main.scene.meta",
+        "platform": "web-mobile"
+      },
       "notify": { "label": "Jump Dash", "url": "https://vdhp.github.io/playable-ads-demos/demos/jump-dash/" },
       "watch": ["demo1-jumpdash", "demos/jump-dash", "tools/pack.js"]
     },
@@ -29,6 +35,12 @@
         "changelog": "demos/bubble-pop/CHANGELOG.md"
       },
       "qa": { "maxBytes": 2097152, "minFrames": 60, "singleFileMinFrames": 30, "timeoutMs": 60000, "singleFile": true, "ignoreConsole": [] },
+      "cocos": {
+        "projectDir": "demo2-bubblepop",
+        "engine": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+        "sceneMeta": "assets/scene/main.scene.meta",
+        "platform": "web-mobile"
+      },
       "notify": { "label": "Bubble Pop", "url": "https://vdhp.github.io/playable-ads-demos/demos/bubble-pop/" },
       "watch": ["demo2-bubblepop", "demos/bubble-pop", "tools/pack.js"]
     }
