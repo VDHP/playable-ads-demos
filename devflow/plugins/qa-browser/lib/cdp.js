@@ -16,7 +16,8 @@ function connect (wsUrl) {
         let opened = false;
 
         ws.addEventListener('message', (ev) => {
-            const msg = JSON.parse(ev.data);
+            let msg;
+            try { msg = JSON.parse(ev.data); } catch { return; }
             if (msg.id && pending.has(msg.id)) {
                 const { resolve: done, reject: fail } = pending.get(msg.id);
                 pending.delete(msg.id);
@@ -28,6 +29,11 @@ function connect (wsUrl) {
             }
         });
         ws.addEventListener('error', () => { if (!opened) { reject(new Error(`WebSocket tới ${wsUrl} lỗi`)); } });
+        ws.addEventListener('close', () => {
+            if (!opened) { reject(new Error(`WebSocket tới ${wsUrl} đóng trước khi mở`)); }
+            for (const entry of pending.values()) { entry.reject(new Error('CDP socket đã đóng')); }
+            pending.clear();
+        });
         ws.addEventListener('open', () => {
             opened = true;
             resolve({
@@ -35,7 +41,8 @@ function connect (wsUrl) {
                     const id = nextId++;
                     return new Promise((done, fail) => {
                         pending.set(id, { resolve: done, reject: fail });
-                        ws.send(JSON.stringify({ id, method, params }));
+                        try { ws.send(JSON.stringify({ id, method, params })); }
+                        catch (e) { pending.delete(id); fail(e); }
                     });
                 },
                 on (method, fn) {
