@@ -69,7 +69,10 @@ async function probe (ctx, { url, minFrames, screenshotPath, ignoreRegexes }) {
                 consoleErrors.push(`console.error: ${text}`);
             });
             cdp.on('Log.entryAdded', (p) => {
-                if (p.entry && p.entry.level === 'error') { consoleErrors.push(`log: ${p.entry.text}`); }
+                if (!p.entry || p.entry.level !== 'error') { return; }
+                const url = p.entry.url || '';
+                if (/\/favicon\.ico(\?.*)?$/.test(url)) { return; }   // Chrome tự xin favicon — không phải lỗi của app
+                consoleErrors.push(`log: ${p.entry.text}${url ? ` <${url}>` : ''}`);
             });
             await cdp.send('Page.enable');
             await cdp.send('Runtime.enable');
