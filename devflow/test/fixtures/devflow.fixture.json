@@ -1,0 +1,11 @@
+{
+  "plugins": ["./devflow/test/fixtures/stub-plugin.js"],
+  "pipelines": { "noop": ["echo"] },
+  "targets": {
+    "fake": {
+      "slug": "fake",
+      "artifacts": { "packOutDir": "tmp/pack", "webDir": "tmp/web" },
+      "watch": ["devflow"]
+    }
+  }
+}
