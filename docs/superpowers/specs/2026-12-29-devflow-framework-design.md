@@ -573,7 +573,7 @@ node devflow/cli.js notify --setup [--write]   # trợ giúp lấy Telegram toke
   4. In `TELEGRAM_CHAT_ID` tìm được (+ gợi ý dùng group nếu `chat.id` âm).
   5. `--write` ⇒ append 2 dòng vào `.env` (bỏ qua nếu đã có); không `--write` ⇒ chỉ in ra.
 
-## 13. Kiểm thử (`node --test devflow/test/`)
+## 13. Kiểm thử (`node --test "devflow/test/*.test.js"`)
 
 | Loại | File | Nội dung | Phụ thuộc |
 |---|---|---|---|
@@ -592,7 +592,7 @@ node devflow/cli.js notify --setup [--write]   # trợ giúp lấy Telegram toke
 
 Cách chứng minh khi làm xong:
 
-1. `node --test devflow/test/` xanh (E2E chạy riêng với `DEVFLOW_E2E=1`).
+1. `node --test "devflow/test/*.test.js"` xanh (E2E chạy riêng với `DEVFLOW_E2E=1`).
 2. `node devflow/cli.js doctor` → mọi check `fail` xanh, `telegram-env` có thể warn.
 3. `node devflow/cli.js run jump-dash --dry-run` → in đúng 8 stage.
 4. `node devflow/cli.js run jump-dash` (không `--push`) → sinh artifact, `demos/jump-dash/version.json`, `CHANGELOG.md`, `git log -1` là commit release, `git tag` có `jump-dash-v1.0.x`, **không** có gì bị push (kiểm `git status -sb` vẫn `ahead`).
@@ -639,7 +639,7 @@ Phạm vi lớn, nên chia 5 đợt — mỗi đợt kết thúc bằng thứ ch
 | **P1 — Lõi** | `core/*` (config, errors, registry, loader, context, exec, log, runner) + `cli.js` (`list`, `doctor`, `run --dry-run`) + fixture `devflow/test/fixtures/devflow.fixture.json` + `devflow/test/fixtures/stub-plugin.js` (`plugins: ["./devflow/test/fixtures/stub-plugin.js"]`, 1 stage `echo`, 1 pipeline `noop`, 1 target giả) | 6 file test của P1 (`registry`, `runner`, `config`, `core`, `exec`, `changed`) xanh; `node devflow/cli.js --config devflow/test/fixtures/devflow.fixture.json list` in ra đúng 1 plugin/1 stage/1 pipeline; `doctor` in `fake: stub-check — ok — stub` (fixture đăng ký `stub-check`; nhánh "chưa có check nào" là đường phòng thủ). (`devflow.config.json` thật của repo chỉ hợp lệ khi đủ stage được thêm dần ở P2–P5: stage thiếu ⇒ `CFG_INVALID` (§5.2 rule 5), file plugin thiếu ⇒ `PLUGIN_LOAD_FAILED`) |
 | **P2 — git-release** | `version`, `changelog`, `release` + test | `version.test.js`, `changelog.test.js`, `release.test.js` xanh (chưa cần Cocos/Chrome) |
 | **P3 — cocos-playable** | `lib/splash.js`, `build`, `pack`, `publish-web` + test | `publish-web.test.js` xanh; chạy thật `stage pack jump-dash` + `stage publish-web jump-dash` ra artifact đúng |
-| **P4 — qa-browser** | static server (§9.4) + CDP client (§9.2) + `qa.e2e.test.js` **trước**, để chốt `minFrames` thực tế, rồi mới bật `qa` trong pipeline | `DEVFLOW_E2E=1 node --test devflow/test/qa.e2e.test.js` xanh cả 2 ca (pass + fail) |
+| **P4 — qa-browser** | static server (§9.4) + CDP client (§9.2) + `qa.e2e.test.js` **trước**, để chốt `minFrames` thực tế, rồi mới bật `qa` trong pipeline | `DEVFLOW_E2E=1 node --test "devflow/test/qa.e2e.test.js"` xanh cả 2 ca (pass + fail) |
 | **P5 — telegram + CI** | `notify`, `notify --setup`, `.github/workflows/devflow.yml`, cài runner, chạy thật `run jump-dash --push` lần đầu | Telegram nhận tin xanh; GitHub release `jump-dash-v1.0.0` xuất hiện; Pages link chạy |
 
 `changed.test.js` + `telegram.test.js` làm cùng đợt tương ứng (P1 cho `changed`, P5 cho `telegram`).
