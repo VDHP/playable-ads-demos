@@ -11,3 +11,6 @@ demo2-bubblepop/build/
 # local agent state + personal notes (không publish)
 .reasonix/
 NOTES.md
+
+# git worktrees (devflow)
+.worktrees/
