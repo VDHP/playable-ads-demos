@@ -28,8 +28,17 @@ function startServer (rootDir, { onRequest = null } = {}) {
     const root = path.resolve(rootDir);
     return new Promise((resolve, reject) => {
         const server = http.createServer((req, res) => {
-            if (onRequest) { onRequest(req); }
-            const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+            if (onRequest) {
+                try { onRequest(req); } catch { /* a verbose hook must never break a request */ }
+            }
+            let urlPath;
+            try {
+                urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+            } catch {
+                res.writeHead(400);
+                res.end('bad request');
+                return;
+            }
             const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
             const file = path.resolve(root, rel);
             const inside = file === root || file.startsWith(root + path.sep);
