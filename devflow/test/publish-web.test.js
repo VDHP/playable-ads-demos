@@ -82,3 +82,33 @@ test('publish-web: missing index.html in the build raises PUBLISH_FAILED', async
     fs.rmSync(path.join(buildDir, 'index.html'));
     await assert.rejects(() => registryWithCocos().getStage('publish-web').run(ctx), (e) => e.code === 'PUBLISH_FAILED');
 });
+
+test('publish-web: missing buildDir raises PUBLISH_FAILED', async () => {
+    const { buildDir, ctx } = makeTree();
+    fs.rmSync(buildDir, { recursive: true, force: true });
+    await assert.rejects(() => registryWithCocos().getStage('publish-web').run(ctx), (e) => e.code === 'PUBLISH_FAILED');
+});
+
+test('build: missing or malformed scene meta raises BUILD_FAILED, not CFG_INVALID', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'devflow-build-'));
+    const ctx = {
+        root, targetName: 'jump-dash',
+        target: {
+            slug: 'jump-dash', title: 'Jump Dash',
+            artifacts: { packOutDir: 'dist', webDir: 'web' },
+            cocos: { projectDir: 'proj', engine: process.execPath, sceneMeta: 'assets/scene/main.scene.meta', platform: 'web-mobile' },
+            watch: ['proj']
+        },
+        paths: {
+            projectDir: path.join(root, 'proj'), buildDir: path.join(root, 'proj', 'build', 'web-mobile'),
+            packOutDir: path.join(root, 'dist'), webDir: path.join(root, 'web')
+        },
+        log: { info () {}, step () {}, warn () {}, error () {}, verbose () {} },
+        timeouts: { buildMs: 1000, packMs: 1000, qaProbeMs: 1000, gitMs: 1000 },
+        flags: {}, results: {}
+    };
+    await assert.rejects(() => registryWithCocos().getStage('build').run(ctx), (e) => e.code === 'BUILD_FAILED');
+    fs.mkdirSync(path.join(ctx.paths.projectDir, 'assets', 'scene'), { recursive: true });
+    fs.writeFileSync(path.join(ctx.paths.projectDir, 'assets', 'scene', 'main.scene.meta'), '{ not json');
+    await assert.rejects(() => registryWithCocos().getStage('build').run(ctx), (e) => e.code === 'BUILD_FAILED');
+});

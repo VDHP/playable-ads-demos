@@ -8,11 +8,13 @@ const { patchSplash } = require('./lib/splash');
 function sceneUuid (ctx) {
     const metaFile = path.resolve(ctx.paths.projectDir, ctx.target.cocos.sceneMeta);
     if (!fs.existsSync(metaFile)) {
-        throw new DevflowError('CFG_INVALID', `Không thấy scene meta: ${metaFile}`, { hint: 'Kiểm tra `cocos.sceneMeta` trong devflow.config.json.' });
+        throw new DevflowError('BUILD_FAILED', `Không thấy scene meta: ${metaFile}`, { hint: 'Kiểm tra `cocos.sceneMeta` trong devflow.config.json.' });
     }
-    const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    if (!meta.uuid) {
-        throw new DevflowError('CFG_INVALID', `Scene meta thiếu "uuid": ${metaFile}`, { hint: 'Mở project bằng Cocos Creator một lần để meta được sinh đầy đủ.' });
+    let meta;
+    try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); }
+    catch (e) { throw new DevflowError('BUILD_FAILED', `Scene meta không phải JSON hợp lệ: ${metaFile}`, { hint: e.message, cause: e }); }
+    if (!meta || !meta.uuid) {
+        throw new DevflowError('BUILD_FAILED', `Scene meta thiếu "uuid": ${metaFile}`, { hint: 'Mở project bằng Cocos Creator một lần để meta được sinh đầy đủ.' });
     }
     return meta.uuid;
 }
@@ -94,10 +96,19 @@ async function stagePack (ctx) {
 
 async function stagePublishWeb (ctx) {
     patchSplash(ctx.paths.buildDir);                    // idempotent → `--from publish-web` works (§7)
+    if (!fs.existsSync(ctx.paths.buildDir)) {
+        throw new DevflowError('PUBLISH_FAILED', `Không thấy build dir: ${ctx.paths.buildDir}`, {
+            hint: 'Chạy `node devflow/cli.js stage build <target>` (hoặc `run <target>` đầy đủ) trước.'
+        });
+    }
     const keep = ctx.target.version
         ? [path.basename(ctx.target.version.file), path.basename(ctx.target.version.changelog)]
         : [];
-    copyIntoWeb(ctx.paths.buildDir, ctx.paths.webDir, keep);
+    try {
+        copyIntoWeb(ctx.paths.buildDir, ctx.paths.webDir, keep);
+    } catch (e) {
+        throw new DevflowError('PUBLISH_FAILED', `Copy build → webDir thất bại: ${e.message}`, { hint: e.code ? `fs error: ${e.code}` : undefined, cause: e });
+    }
     if (!fs.existsSync(path.join(ctx.paths.webDir, 'index.html'))) {
         throw new DevflowError('PUBLISH_FAILED', `Sau khi copy vẫn thiếu ${path.join(ctx.paths.webDir, 'index.html')}`, { hint: 'Build dir có index.html không?' });
     }
