@@ -93,7 +93,7 @@ Thư mục trạng thái (gitignored): `.devflow/`
 
 ```
 .devflow/
-├─ runs/<timestamp>.json     report mỗi lần chạy
+├─ runs/<YYYYMMDD-HHMMSS>.json  report mỗi lần chạy (không dùng ":" — Windows không cho phép)
 ├─ qa/<slug>-<probe>.png     screenshot QA (probe: http | file)
 ├─ tmp/                      repo git tạm cho test tích hợp + notes-<slug>.md (release notes cho gh release)
 └─ chrome-profile/           user-data-dir của Chrome headless (dùng lại cho nhanh — KHÔNG upload làm artifact)
@@ -507,7 +507,7 @@ jobs:
 
 ### 10.4 Chống vòng lặp CI
 
-- Commit của `release` có `[skip ci]` → GitHub Actions tự bỏ qua workflow cho push đó.
+- Commit của `release` có `<git.skipCiMarker>` (mặc định `[skip ci]`) → GitHub Actions tự bỏ qua workflow cho push đó.
 - `concurrency` group `devflow-master`, `cancel-in-progress: false` → hai push liên tiếp xếp hàng, không giẫm lên workdir của nhau.
 
 ## 11. Xử lý lỗi
@@ -536,9 +536,9 @@ class DevflowError extends Error {
 
 ### 11.2 Hành vi runner
 
-- Fail fast: stage lỗi `fatal: true` → dừng pipeline (và với `run all`: dừng luôn các target sau, §7.2), chạy hook `onError`, in report, ghi `.devflow/runs/<timestamp>.json`. Lỗi `fatal: false` → chỉ warn, **không** gọi `onError`, **không** dừng, không đổi exit code.
+- Fail fast: stage lỗi `fatal: true` → dừng pipeline (và với `run all`: dừng luôn các target sau, §7.2), chạy hook `onError`, in report, ghi `paths.runsDir/<YYYYMMDD-HHMMSS>.json`. Lỗi `fatal: false` → chỉ warn, **không** gọi `onError`, **không** dừng, không đổi exit code.
 - Stage trả `stop: true` (không phải lỗi) → dừng pipeline, exit 0, không gọi `onError`, in `reason`.
-- Report (`paths.runsDir/<timestamp>.json`, và **stdout** khi `--json`; log và mọi output khác đi **stderr**): `{ startedAt, finishedAt, ok, targets: [{ target, pipeline, ok, stages: [{ name, ms, ok, fatal?, stop?, data?, error?: { code, message, hint } }] }], notReached: ["<target chưa tới do target trước fail>"] }`. `run <target>`/`stage` dùng đúng shape này với `targets` có 1 phần tử và `notReached: []`. `screenshots[]` trong `data` là đường dẫn **tuyệt đối**.
+- Report (`paths.runsDir/<YYYYMMDD-HHMMSS>.json`, và **stdout** khi `--json`; log và mọi output khác đi **stderr**): `{ startedAt, finishedAt, ok, targets: [{ target, pipeline, ok, stages: [{ name, ms, ok, fatal?, stop?, data?, error?: { code, message, hint } }] }], notReached: ["<target chưa tới do target trước fail>"] }`. `run <target>`/`stage` dùng đúng shape này với `targets` có 1 phần tử và `notReached: []`; `pipeline` = tên pipeline đang chạy, riêng `stage <name>`/`--only` thì `pipeline` = `"(stage)"`; `ok` top-level = mọi phần tử `targets` đều `ok` **và** `notReached` rỗng. `run changed` không chọn được target nào ⇒ **không** ghi report, chỉ in `no changed targets`, exit 0. `screenshots[]` trong `data` là đường dẫn **tuyệt đối**.
 - Exit code: `0` thành công (hoặc `changed:false` / `skipped`), `1` stage lỗi, `2` lỗi config/load plugin/CLI (bảng §11.1).
 - Timeout: **mọi** giá trị lấy từ `timeouts` trong config (§6.2) — mặc định `build` 10′ (`buildMs`), `pack` 3′ (`packMs`), mỗi probe QA 120 s (`qaProbeMs`), mỗi lệnh git/gh 2′ (`gitMs`); deadline poll frames là `qa.timeoutMs` (60 s). Hết giờ → kill cả cây tiến trình (`taskkill /T /F` trên Windows).
 - Log tiến trình con: stream ra terminal, chỉ giữ **30 dòng cuối** để đưa vào hint/report.
@@ -585,7 +585,7 @@ node devflow/cli.js notify --setup [--write]   # trợ giúp lấy Telegram toke
 | Unit | `core.test.js` | `loader`: thiếu plugin/sai shape → `PLUGIN_LOAD_FAILED`; `context`: derive `buildDir` = `<projectDir>/build/<platform>`, override `cocos.buildDir`, merge nông `timeouts` → `ctx.timeouts`; `loader`: resolve `plugins[]` (entry tên → `<root>/devflow/plugins/<name>/index.js`; `./`, `../`, tuyệt đối → require trực tiếp; thiếu file → `PLUGIN_LOAD_FAILED`; entry tên mà `name` của plugin không trùng → `PLUGIN_LOAD_FAILED`); `root` derive (`git rev-parse --show-toplevel`, fallback `dirname(config)`); `cli`: parse flags (`--config` đặt trước hoặc sau command đều được), `--from release` → `CLI_USAGE`, `--bump` sai → `CLI_USAGE`, config không tồn tại → `CFG_INVALID`, exit code `doctor` theo severity | không |
 | Unit | `exec.test.js` | bắt exit code/stdout; timeout thì kill tiến trình con; giữ 30 dòng cuối | `fixtures/sleeper.js`, `fixtures/printer.js` |
 | Unit | `publish-web.test.js` | copy `<buildDir>` → `ctx.paths.webDir` giữ `CHANGELOG.md` + `version.json`; xoá file thừa trong đích; `patchSplash` idempotent (gọi 2 lần cho cùng kết quả, `totalTime` = 0) | fs tạm |
-| Tích hợp | `release.test.js` | git repo tạm trong `.devflow/tmp/`, **chưa có tag**, 1 commit chạm `watch`: (a) lần 1 → `version` = `1.0.0` (§8.1), commit `release(x): v1.0.0 [skip ci]`, tag annotated `x-v1.0.0`, CHANGELOG đúng, `version.json` có `sourceCommit` = commit nguồn, **không** có push/`gh release` nào; (b) thêm commit `fix: …` trong `watch` → lần 2 cho `x-v1.0.1`; (c) không có commit mới → `version` trả `{ changed:false, stop:true }`, không tag mới, exit 0; (d) `--push` với `exec` giả → có `git push` + `gh release create … --notes-file <paths.tmpDir>/notes-<slug>.md`, file notes chứa mục `## [1.0.1]`. Repo tạm có `devflow.config.json` riêng (thoả rule `version.file`/`version.changelog` nằm trong `artifacts.webDir`) vì `release` `git add` cả config | `git` |
+| Tích hợp | `release.test.js` | git repo tạm trong `<paths.tmpDir>/`, **chưa có tag**, 1 commit chạm `watch`: (a) lần 1 → `version` = `1.0.0` (§8.1), commit `release(x): v1.0.0 [skip ci]` (giá trị mặc định của `git.skipCiMarker`), tag annotated `x-v1.0.0`, CHANGELOG đúng, `version.json` có `sourceCommit` = commit nguồn, **không** có push/`gh release` nào; (b) thêm commit `fix: …` trong `watch` → lần 2 cho `x-v1.0.1`; (c) không có commit mới → `version` trả `{ changed:false, stop:true }`, không tag mới, exit 0; (d) `--push` với `exec` giả → có `git push` + `gh release create … --notes-file <paths.tmpDir>/notes-<slug>.md`, file notes chứa mục `## [1.0.1]`. Repo tạm có `devflow.config.json` riêng (thoả rule `version.file`/`version.changelog` nằm trong `artifacts.webDir`) vì `release` `git add` cả config | `git` |
 | Unit + git repo tạm | `changed.test.js` | chọn target theo diff: diff ∩ `watch`; diff chạm `devflow/` hoặc `devflow.config.json` ⇒ mọi target; diff rỗng ⇒ không target, exit 0; `HEAD~1` không resolve ⇒ mọi target | git repo tạm |
 | Unit | `telegram.test.js` | render tin xanh từ `ctx.results` (version, sizes, link) và tin đỏ từ lỗi `onError`; thiếu `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` ⇒ `{ skipped:true }` + warn, không throw; HTTP lỗi ⇒ `NOTIFY_FAILED` `fatal:false` ⇒ exit 0 | `fetch` giả |
 | E2E | `qa.e2e.test.js` | (a) QA thật trên `ctx.paths.webDir` của `jump-dash` ⇒ pass; (b) fixture HTML cố tình `throw` (đặt trong `webDir` tạm) ⇒ `QA_FAILED` | Chrome; bật bằng `DEVFLOW_E2E=1` |
