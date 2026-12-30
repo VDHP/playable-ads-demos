@@ -170,7 +170,7 @@ ctx = {
   exec,                    // async exec(cmd, args, {timeoutMs, cwd, allowFail}) → {code, stdout, tail, ms}
   paths,                   // { projectDir, buildDir, packOutDir, webDir, state, qaDir, runsDir } (tuyệt đối)
                            //   buildDir = cocos.buildDir ?? <projectDir>/build/<cocos.platform>  (§6.2)
-                           //   webDir   = <dirs.demos>/<slug>  (bản Pages serve; KHÁC buildDir)
+                           //   webDir   = artifacts.webDir (bắt buộc trong config — §6.2; bản Pages serve; KHÁC buildDir)
   results,                 // {} — data của các stage trước
   flags,                   // { pipeline, push, dryRun, bump, from, only, json, verbose }
   timeouts                 // ĐÃ RESOLVE: top-level `timeouts` merge nông với `targets.<name>.timeouts` (§6.2)
@@ -250,7 +250,7 @@ Scene uuid **không** khai báo trong config: `cocos-playable` đọc `uuid` t�
 | `targets.<name>.slug` | có | — (dùng làm `<basename>` cho `pack.js`, tên file zip/single, `<slug>` trong tagPrefix) |
 | `targets.<name>.title` | không | = `slug` |
 | `targets.<name>.cocos.projectDir` / `engine` / `sceneMeta` | có (nếu bật `cocos-playable`) | `platform` = `web-mobile`; `buildDir` = `<projectDir>/build/<platform>`, override được bằng `cocos.buildDir` (`ctx.paths.buildDir` lấy từ đây — §5.3) |
-| `targets.<name>.artifacts.packOutDir` / `webDir` | có | — |
+| `targets.<name>.artifacts.packOutDir` / `webDir` | có (cả 2) | — (`ctx.paths.packOutDir` / `ctx.paths.webDir` resolve từ đây; **không** suy từ `slug`) |
 | `targets.<name>.version.tagPrefix` / `file` / `changelog` | có (nếu bật `git-release`) | — |
 | `targets.<name>.qa.maxBytes` | không | 2097152 |
 | `targets.<name>.qa.minFrames` / `singleFileMinFrames` | không | 60 / 30 |
@@ -274,12 +274,12 @@ Mọi timeout **chỉ** định nghĩa ở `timeouts` (và `qa.timeoutMs` cho de
 | # | stage | plugin | đọc | ghi / trả về `ctx.results` | fail khi |
 |---|---|---|---|---|---|
 | 1 | `build` | cocos-playable | `projectDir`, uuid từ `sceneMeta` | chạy Cocos CLI → `ctx.paths.buildDir`; `{ buildDir, uuid, ms }` | exit ≠ 0 hoặc quá `timeouts.buildMs`, thiếu `<buildDir>/index.html` |
-| 2 | `pack` | cocos-playable | `build/web-mobile` | `patchSplash(buildDir)` rồi `node <dirs.tools>/pack.js <buildDir> <packOutDir> <slug>`; `{ singleFile, zip, bytes:{single,zip} }` | exit ≠ 0 hoặc quá `timeouts.packMs`, thiếu 1 trong 2 file |
-| 3 | `publish-web` | cocos-playable | `build/web-mobile` | `patchSplash(buildDir)` (idempotent) rồi copy → `demos/<slug>/`, **giữ** `CHANGELOG.md` + `version.json`, xoá file thừa khác; `{ webDir, files }` | copy lỗi, thiếu `index.html` (`PUBLISH_FAILED`) |
+| 2 | `pack` | cocos-playable | `ctx.paths.buildDir` | `patchSplash(buildDir)` rồi `node <dirs.tools>/pack.js <buildDir> <packOutDir> <slug>`; `{ singleFile, zip, bytes:{single,zip} }` | exit ≠ 0 hoặc quá `timeouts.packMs`, thiếu 1 trong 2 file |
+| 3 | `publish-web` | cocos-playable | `ctx.paths.buildDir` | `patchSplash(buildDir)` (idempotent) rồi copy → `ctx.paths.webDir`, **giữ** `CHANGELOG.md` + `version.json`, xoá file thừa khác; `{ webDir, files }` | copy lỗi, thiếu `index.html` (`PUBLISH_FAILED`) |
 | 4 | `qa` | qa-browser | `demos/<slug>/`, `<packOutDir>/<slug>-single.html` | `.devflow/qa/<slug>-{http,file}.png`; `{ sizeOk, http:{loadMs,frames,consoleErrors}, file:{loadMs,frames,consoleErrors}, screenshots:[paths] }` (khớp §9.3) | `single > maxBytes`, có console error/exception, `frames < minFrames`, quá `qa.timeoutMs` poll hoặc `timeouts.qaProbeMs` |
 | 5 | `version` | git-release | tag `<tagPrefix>*` gần nhất, `git log <prevTag>..HEAD` lọc `watch` | `demos/<slug>/version.json`; `{ version, tag, prevTag, bump, changed, stop? }` — `stop:true` kèm `reason` khi `changed:false` | git lỗi hoặc quá `timeouts.gitMs` |
 | 6 | `changelog` | git-release | `ctx.results.version` + danh sách commit | prepend mục vào `demos/<slug>/CHANGELOG.md`; `{ entries, notes }` — `notes` = đúng đoạn markdown vừa sinh (để `release` truyền `--notes-file`) | `VERSION_MISSING` nếu thiếu `results.version` (chỉ xảy ra khi stage bị gọi trực tiếp, vì CLI đã chặn `--from changelog`) |
-| 7 | `release` | git-release | 4–6 + đường dẫn `singleFile`/`zip` từ `pack` | `git add` → commit → tag annotated → (chỉ khi push) push + `gh release create`; `{ commit, tag, pushed, skipped, stop? }` — `stop:true` kèm `reason: 'nothing staged'` khi không có gì staged | git lỗi, push lỗi (`PUSH_FAILED`) |
+| 7 | `release` | git-release | 4–6 + đường dẫn `singleFile`/`zip` từ `pack` | `git add` → commit → tag annotated → (chỉ khi push) push + `gh release create`; `{ commit, tag, pushed, skipped, stop? }` — `stop:true` kèm `reason: 'nothing staged'` khi không có gì staged | git lỗi, push lỗi (`PUSH_FAILED`), `VERSION_MISSING` (thiếu `results.version`/`results.changelog.notes` khi stage bị gọi trực tiếp qua `registry`) |
 | 8 | `notify` | telegram | toàn bộ `ctx.results` | gửi tin nhắn Telegram; `{ sent, skipped? }` | chỉ **warn**, không đổi exit code |
 
 Chi tiết có tính quyết định:
@@ -304,10 +304,10 @@ devflow.config.json
                  │
    ┌─────────────┴──────────────────────────────────────────────────────────┐
    │ ctx = { root, targetName, target, cfg, env, log, exec, paths,         │
-   │         results, flags }            (§5.3 — định nghĩa duy nhất)      │
+   │         results, flags, timeouts } (§5.3 — định nghĩa duy nhất)       │
    └─────────────┬──────────────────────────────────────────────────────────┘
                  │
-   build ──► build/web-mobile ──► pack ──► dist/{single.html, .zip}
+   build ──► <buildDir> ──► pack ──► dist/{single.html, .zip}
      │                              │
      └──► publish-web ──► demos/jump-dash/ ──► qa ──► fail ⇒ dừng (không bump version)
                                                      │ pass
@@ -517,7 +517,7 @@ class DevflowError extends Error {
 | `BUILD_FAILED` / `PACK_FAILED` / `PUBLISH_FAILED` | tiến trình con exit ≠ 0, copy lỗi, thiếu file đầu ra | 30 dòng cuối output con / đường dẫn nguồn-đích | 1 |
 | `QA_FAILED` | size/console/frames/timeout | danh sách lỗi cụ thể + đường dẫn screenshot | 1 |
 | `GIT_FAILED` / `PUSH_FAILED` | git/gh lỗi | lệnh đã chạy + lệnh tương đương làm tay | 1 |
-| `VERSION_MISSING` | stage `changelog`/`release` chạy mà thiếu `results.version` hoặc `results.changelog.notes` — chỉ xảy ra khi stage được gọi trực tiếp qua `registry`/`stage`, vì CLI đã chặn `--from` bằng `CLI_USAGE` | gợi ý `node devflow/cli.js run <target>` đầy đủ (hoặc `stage version <target>` trước) | 1 |
+| `VERSION_MISSING` | stage `changelog`/`release` chạy mà thiếu `results.version` hoặc `results.changelog.notes` — chỉ xảy ra khi stage được gọi trực tiếp qua `registry`/`stage`, vì CLI đã chặn `--from` bằng `CLI_USAGE` | gợi ý `node devflow/cli.js run <target>` đầy đủ (`results` **không** được lưu giữa các lần gọi CLI, nên không có cách chạy bù riêng `version` rồi `release`) | 1 |
 | `STAGE_FAILED` | stage throw `Error` thường (không phải `DevflowError`) | message + stack rút gọn | 1 |
 | `NOTIFY_FAILED` | Telegram lỗi | chỉ warn; `fatal: false` (§5.1) nên **không** gọi `onError`, không dừng pipeline | 0 |
 
@@ -535,6 +535,7 @@ class DevflowError extends Error {
 ## 12. CLI
 
 ```
+node devflow/cli.js [--config <path>] <command> …   # --config: mặc định devflow.config.json ở gốc repo
 node devflow/cli.js list                       # plugins, stages, checks, commands, targets, pipelines
 node devflow/cli.js doctor [target]            # chạy mọi check của các plugin đã nạp (exit 1 nếu có check fail)
 node devflow/cli.js run <target|all|changed> [--pipeline deliver] [--push] [--dry-run]
@@ -568,7 +569,7 @@ node devflow/cli.js notify --setup [--write]   # trợ giúp lấy Telegram toke
 | Unit | `config.test.js` | message lỗi từng field (thiếu target, engine không tồn tại, `maxBytes` sai kiểu, `timeouts` sai kiểu) | không |
 | Unit | `core.test.js` | `loader`: thiếu plugin/sai shape → `PLUGIN_LOAD_FAILED`; `context`: derive `buildDir` = `<projectDir>/build/<platform>`, override `cocos.buildDir`, merge nông `timeouts` → `ctx.timeouts`; `cli`: parse flags, `--from release` → `CLI_USAGE`, `--bump` sai → `CLI_USAGE`, exit code `doctor` theo severity | không |
 | Unit | `exec.test.js` | bắt exit code/stdout; timeout thì kill tiến trình con; giữ 30 dòng cuối | `fixtures/sleeper.js`, `fixtures/printer.js` |
-| Unit | `publish-web.test.js` | copy `build/web-mobile` → `demos/<slug>/` giữ `CHANGELOG.md` + `version.json`; xoá file thừa trong đích; `patchSplash` idempotent (gọi 2 lần cho cùng kết quả, `totalTime` = 0) | fs tạm |
+| Unit | `publish-web.test.js` | copy `<buildDir>` → `ctx.paths.webDir` giữ `CHANGELOG.md` + `version.json`; xoá file thừa trong đích; `patchSplash` idempotent (gọi 2 lần cho cùng kết quả, `totalTime` = 0) | fs tạm |
 | Tích hợp | `release.test.js` | git repo tạm trong `.devflow/tmp/`, **chưa có tag**, 1 commit chạm `watch`: (a) lần 1 → `version` = `1.0.0` (§8.1), commit `release(x): v1.0.0 [skip ci]`, tag annotated `x-v1.0.0`, CHANGELOG đúng, `version.json` có `sourceCommit` = commit nguồn, **không** có push/`gh release` nào; (b) thêm commit `fix: …` trong `watch` → lần 2 cho `x-v1.0.1`; (c) không có commit mới → `version` trả `{ changed:false, stop:true }`, không tag mới, exit 0; (d) `--push` với `exec` giả → có `git push` + `gh release create … --notes-file .devflow/tmp/notes-x.md`, file notes chứa mục `## [1.0.1]` | `git` |
 | Unit + git repo tạm | `changed.test.js` | chọn target theo diff: diff ∩ `watch`; diff chạm `devflow/` hoặc `devflow.config.json` ⇒ mọi target; diff rỗng ⇒ không target, exit 0; `HEAD~1` không resolve ⇒ mọi target | git repo tạm |
 | Unit | `telegram.test.js` | render tin xanh từ `ctx.results` (version, sizes, link) và tin đỏ từ lỗi `onError`; thiếu `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` ⇒ `{ skipped:true }` + warn, không throw; HTTP lỗi ⇒ `NOTIFY_FAILED` `fatal:false` ⇒ exit 0 | `fetch` giả |
@@ -619,7 +620,7 @@ Phạm vi lớn, nên chia 5 đợt — mỗi đợt kết thúc bằng thứ ch
 
 | Đợt | Làm gì | Xong khi |
 |---|---|---|
-| **P1 — Lõi** | `core/*` (config, errors, registry, loader, context, exec, log, runner) + `cli.js` (`list`, `doctor`, `run --dry-run`) | `registry.test.js`, `runner.test.js`, `config.test.js`, `core.test.js`, `exec.test.js`, `changed.test.js` xanh; `list` chạy được và in đúng các plugin đang bật trong config (lúc này `plugins: []` ⇒ 0 plugin/0 stage — 4 plugin/8 stage chỉ đủ từ P5); `doctor` chạy được, báo "chưa có check nào" |
+| **P1 — Lõi** | `core/*` (config, errors, registry, loader, context, exec, log, runner) + `cli.js` (`list`, `doctor`, `run --dry-run`) + fixture `test/fixtures/devflow.fixture.json` (1 stub plugin, 1 stage `echo`, 1 pipeline `noop`, 1 target giả) | 6 file test của P1 xanh; `node devflow/cli.js list --config test/fixtures/devflow.fixture.json` in ra đúng 1 plugin/1 stage/1 pipeline; `doctor` báo "chưa có check nào". (`devflow.config.json` thật của repo chỉ hợp lệ khi đủ stage được thêm dần ở P2–P5 — §5.2 rule 5 bắt pipeline phải trỏ tới stage tồn tại) |
 | **P2 — git-release** | `version`, `changelog`, `release` + test | `version.test.js`, `changelog.test.js`, `release.test.js` xanh (chưa cần Cocos/Chrome) |
 | **P3 — cocos-playable** | `lib/splash.js`, `build`, `pack`, `publish-web` + test | `publish-web.test.js` xanh; chạy thật `stage pack jump-dash` + `stage publish-web jump-dash` ra artifact đúng |
 | **P4 — qa-browser** | static server (§9.4) + CDP client (§9.2) + `qa.e2e.test.js` **trước**, để chốt `minFrames` thực tế, rồi mới bật `qa` trong pipeline | `DEVFLOW_E2E=1 node --test devflow/test/qa.e2e.test.js` xanh cả 2 ca (pass + fail) |
