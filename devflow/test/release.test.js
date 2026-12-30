@@ -142,3 +142,54 @@ test('doctor checks git and gh report ok', async () => {
     }
     void calls;
 });
+
+test('empty commits do not count as changes (no phantom bump after a merge/--allow-empty)', async () => {
+    const dir = makeRepo();
+    const { go } = boot(dir);
+    await go();
+    git(dir, 'commit', '--allow-empty', '-q', '-m', 'chore: noop');
+    const tagsBefore = git(dir, 'tag', '--list');
+    const report = await go();
+    assert.equal(report.ok, true);
+    const versionStage = report.targets[0].stages[0];
+    assert.equal(versionStage.stop, true);
+    assert.equal(versionStage.data.changed, false);
+    assert.equal(git(dir, 'tag', '--list'), tagsBefore);
+});
+
+test('doctor checks use ctx.timeouts.gitMs instead of a hardcoded timeout', async () => {
+    const dir = makeRepo();
+    const { cfg } = boot(dir);
+    const registry = createRegistry();
+    loadPlugins(cfg, registry, { rootDir: cfg.root, loadConfig });
+    const seen = [];
+    const ctx = {
+        root: dir,
+        timeouts: { gitMs: 1234 },
+        exec: async (cmd, args, opts) => { seen.push(opts && opts.timeoutMs); return { code: 0, stdout: 'x 1\n', stderr: '', tail: [], ms: 1, timedOut: false }; }
+    };
+    for (const check of registry.listChecks()) { await check.detect(ctx); }
+    assert.ok(seen.length >= 2, 'both checks must exec something');
+    assert.ok(seen.every((t) => t === 1234), `timeouts: ${seen.join(',')}`);
+});
+
+test('failed push raises PUSH_FAILED with a hint naming the pushed ref, and keeps commit+tag local', async () => {
+    const dir = makeRepo();
+    const cfg = loadConfig(path.join(dir, 'devflow.config.json'));
+    const registry = createRegistry();
+    loadPlugins(cfg, registry, { rootDir: cfg.root, loadConfig });
+    const failingExec = async (cmd, args = [], opts = {}) => {
+        if (cmd === 'git' && args[0] === 'push') { return { code: 1, stdout: '', stderr: 'rejected\n', tail: ['rejected'], ms: 1, timedOut: false }; }
+        return run(cmd, args, opts);
+    };
+    const log = makeLog({ stream: { write () {} } });
+    const report = await runPipeline({
+        cfg, registry, targetNames: ['jump-dash'], pipelineName: 'deliver',
+        flags: { pipeline: 'deliver', push: true }, log, exec: failingExec, env: { ...process.env }
+    });
+    assert.equal(report.ok, false);
+    const releaseStage = report.targets[0].stages.find((s) => s.name === 'release');
+    assert.equal(releaseStage.error.code, 'PUSH_FAILED');
+    assert.match(releaseStage.error.hint, /master/);
+    assert.match(git(dir, 'tag', '--list', 'jump-dash-v*'), /jump-dash-v1\.0\.0/);
+});

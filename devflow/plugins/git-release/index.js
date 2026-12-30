@@ -12,11 +12,12 @@ async function gitRaw (ctx, args, { code = 'GIT_FAILED', env } = {}) {
     return ctx.exec('git', args, { cwd: ctx.root, timeoutMs, env: { ...ctx.env, ...(env || {}) } });
 }
 
-async function mustGit (ctx, args, code = 'GIT_FAILED') {
+async function mustGit (ctx, args, code = 'GIT_FAILED', hintExtra = '') {
     const res = await gitRaw(ctx, args, { code });
     if (res.code !== 0) {
+        const tail = res.tail.slice(-3).join(' | ') || 'Chạy lệnh trên bằng tay để xem lỗi.';
         throw new DevflowError(code, `git ${args.join(' ')} thất bại (exit ${res.code})`, {
-            hint: res.tail.slice(-3).join(' | ') || 'Chạy lệnh trên bằng tay để xem lỗi.'
+            hint: hintExtra ? `${tail} — ${hintExtra}` : tail
         });
     }
     return res;
@@ -65,7 +66,7 @@ async function stageVersion (ctx) {
     const prevTag = await latestTag(ctx, v.tagPrefix);
     const range = prevTag ? `${prevTag}..HEAD` : 'HEAD';
     const all = await readCommits(ctx, range);
-    const commits = all.filter((c) => c.files.length === 0 || c.files.some((f) => matchesWatch(f, ctx.target.watch)));
+    const commits = all.filter((c) => c.files.some((f) => matchesWatch(f, ctx.target.watch)));
     if (commits.length === 0) {
         return { changed: false, stop: true, reason: `no changes for ${ctx.targetName}` };
     }
@@ -138,7 +139,8 @@ async function stageRelease (ctx) {
         return { commit, tag: version.tag, pushed: false, skipped: false };
     }
 
-    await mustGit(ctx, ['push', ctx.cfg.git.remote, ctx.cfg.git.branch, '--follow-tags'], 'PUSH_FAILED');
+    await mustGit(ctx, ['push', ctx.cfg.git.remote, ctx.cfg.git.branch, '--follow-tags'], 'PUSH_FAILED',
+        `lệnh đẩy ref "${ctx.cfg.git.branch}" — phải chạy trên nhánh đó (master), không chạy từ feature branch`);
 
     const notesFile = path.join(ctx.paths.tmpDir, `notes-${ctx.target.slug}.md`);
     fs.mkdirSync(ctx.paths.tmpDir, { recursive: true });
@@ -156,7 +158,7 @@ async function stageRelease (ctx) {
 }
 
 async function detectBinary (ctx, cmd) {
-    const res = await ctx.exec(cmd, ['--version'], { cwd: ctx.root, timeoutMs: 20000 });
+    const res = await ctx.exec(cmd, ['--version'], { cwd: ctx.root, timeoutMs: (ctx.timeouts && ctx.timeouts.gitMs) || 120000 });
     return { ok: res.code === 0, detail: (res.stdout.split(/\r?\n/)[0] || res.tail[0] || '').trim() };
 }
 
