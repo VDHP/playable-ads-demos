@@ -145,3 +145,17 @@ test('report file is written under paths.runsDir with the §11.2 shape', async (
     assert.deepEqual(onDisk.targets[0].pipeline, 'deliver');
     assert.deepEqual(onDisk.notReached, []);
 });
+
+test('stop:true logs the reason (§5.1)', async () => {
+    const root = mkRoot();
+    const lines = [];
+    const log = makeLog({ stream: { write: (s) => lines.push(String(s)) } });
+    const registry = createRegistry();
+    registry.stage({ name: 'a', run: async () => ({ changed: false, stop: true, reason: 'no changes for x' }) });
+    const report = await runPipeline({
+        cfg: cfgFor(root, ['x'], ['a']), registry, targetNames: ['x'], pipelineName: 'deliver',
+        flags: { pipeline: 'deliver', dryRun: false }, log, exec: fakeExec, env: {}
+    });
+    assert.equal(report.ok, true);
+    assert.ok(lines.join('').includes('no changes for x'), `log phải chứa reason, got: ${lines.join('')}`);
+});

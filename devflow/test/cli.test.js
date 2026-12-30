@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { parseArgv, main } = require('../cli');
+const { makeLog } = require('../core/log');
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'devflow.fixture.json');
 
@@ -59,4 +60,20 @@ test('unknown target and unsupported --from raise CLI_USAGE (exit 2)', async () 
         () => main(['--config', FIXTURE, 'run', 'fake', '--from', 'release'], { stdout: { write () {} }, stderr: { write () {} } }),
         (e) => e.code === 'CLI_USAGE'
     );
+});
+
+test('makeVerboseExec: streams child output through log.verbose (only with verbose)', async () => {
+    const { makeVerboseExec } = require('../cli');
+    const printer = path.join(__dirname, 'fixtures', 'printer.js');
+
+    const loud = [];
+    const loudExec = makeVerboseExec(makeLog({ stream: { write: (s) => loud.push(String(s)) }, verbose: true }));
+    const res = await loudExec(process.execPath, [printer, '0']);
+    assert.equal(res.code, 0);
+    assert.ok(loud.join('').includes('line 1'), 'verbose phải echo output của tiến trình con');
+
+    const silent = [];
+    const silentExec = makeVerboseExec(makeLog({ stream: { write: (s) => silent.push(String(s)) } }));
+    await silentExec(process.execPath, [printer, '0']);
+    assert.equal(silent.join(''), '', 'không verbose thì không echo gì');
 });

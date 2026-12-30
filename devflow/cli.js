@@ -66,14 +66,20 @@ function usage () {
     ].join('\n');
 }
 
+// §12: --verbose streams the full child-process output; every stage gets this exec by default.
+function makeVerboseExec (log) {
+    return (cmd, args = [], opts = {}) => run(cmd, args, { verbose: (m) => log.verbose(m), ...opts });
+}
+
 async function boot (parsed, streams) {
     const configPath = parsed.config || path.join(process.cwd(), 'devflow.config.json');
     const cfg = loadConfig(configPath);
     const registry = createRegistry();
     const log = makeLog({ stream: streams.stderr, verbose: Boolean(parsed.flags.verbose) });
+    const exec = makeVerboseExec(log);
     const env = { ...loadDotenv(cfg.root), ...process.env };
     const pluginNames = loadPlugins(cfg, registry, { rootDir: cfg.root, loadConfig });
-    return { cfg, registry, log, env, pluginNames };
+    return { cfg, registry, log, env, pluginNames, exec };
 }
 
 function targetNamesFor (cfg, selector) {
@@ -100,13 +106,13 @@ async function commandList (parsed, { cfg, registry, pluginNames }, streams) {
     return 0;
 }
 
-async function commandDoctor (parsed, { cfg, registry, log, env }, streams) {
+async function commandDoctor (parsed, { cfg, registry, log, env, exec }, streams) {
     const names = parsed.positional.length > 0 ? targetNamesFor(cfg, parsed.positional[0]) : Object.keys(cfg.targets);
     const checks = registry.listChecks();
     if (checks.length === 0) { log.info('chưa có check nào'); return 0; }
     let worst = 0;
     for (const name of names) {
-        const ctx = createContext({ cfg, targetName: name, flags: {}, log: log.child(name), exec: run, env });
+        const ctx = createContext({ cfg, targetName: name, flags: {}, log: log.child(name), exec, env });
         for (const check of checks) {
             let result;
             try { result = await check.detect(ctx); }
@@ -123,7 +129,7 @@ async function commandDoctor (parsed, { cfg, registry, log, env }, streams) {
     return worst;
 }
 
-async function commandRun (parsed, { cfg, registry, log, env }, streams) {
+async function commandRun (parsed, { cfg, registry, log, env, exec }, streams) {
     const selector = parsed.positional[0];
     if (!selector) { throw new DevflowError('CLI_USAGE', '`run` cần target (hoặc all | changed)', { hint: usage() }); }
     const pipelineName = parsed.flags.pipeline || 'deliver';
@@ -132,7 +138,7 @@ async function commandRun (parsed, { cfg, registry, log, env }, streams) {
     const result = await runPipeline({
         cfg, registry, targetNames, pipelineName,
         flags: { ...parsed.flags, pipeline: pipelineName },
-        log, exec: run, env
+        log, exec, env
     });
     if (parsed.flags.json) {
         const { reportPath, exitCode, ...report } = result;       // §11.2: stdout carries the report shape only
@@ -141,7 +147,7 @@ async function commandRun (parsed, { cfg, registry, log, env }, streams) {
     return result.exitCode;
 }
 
-async function commandStage (parsed, { cfg, registry, log, env }, streams) {
+async function commandStage (parsed, { cfg, registry, log, env, exec }, streams) {
     const [stageName, targetName] = parsed.positional;
     if (!stageName || !targetName) {
         throw new DevflowError('CLI_USAGE', '`stage` cần <name> <target>', { hint: 'vd: node devflow/cli.js stage qa jump-dash' });
@@ -159,7 +165,7 @@ async function commandStage (parsed, { cfg, registry, log, env }, streams) {
         const result = await runPipeline({
             cfg, registry, targetNames: [targetName], pipelineName: '__stage__',
             flags: { ...parsed.flags, only: stageName, pipeline: '(stage)' },
-            log, exec: run, env
+            log, exec, env
         });
         if (parsed.flags.json) {
             const { reportPath, exitCode, ...report } = result;
@@ -201,4 +207,4 @@ if (require.main === module) {
         });
 }
 
-module.exports = { main, parseArgv, usage, BUILTIN_COMMANDS };
+module.exports = { main, parseArgv, usage, BUILTIN_COMMANDS, makeVerboseExec };

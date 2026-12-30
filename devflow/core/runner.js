@@ -79,10 +79,10 @@ async function runPipeline ({ cfg, registry, targetNames, pipelineName, flags, l
                 if (data !== undefined) {
                     record.data = data;
                     ctx.results[stageName] = data;
-                    if (data && typeof data.stop === 'string') { /* tolerate bad shape */ }
                     if (data && data.stop === true) {
                         record.stop = true;
                         stop = true;
+                        ctx.log.info(`stop: ${data.reason || 'dừng pipeline'}`);
                         break;
                     }
                 }
