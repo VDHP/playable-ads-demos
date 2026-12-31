@@ -1,0 +1,43 @@
+name: devflow
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devflow-master
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: [self-hosted, windows, cocos]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: false
+      - name: git identity
+        shell: pwsh
+        run: |
+          git config user.name "devflow"
+          git config user.email "devflow@users.noreply.github.com"
+      - name: doctor
+        run: node devflow/cli.js doctor
+      - name: deliver
+        env:
+          DEVFLOW_PUSH: "1"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node devflow/cli.js run changed --push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: devflow-report
+          path: |
+            .devflow/runs/
+            .devflow/qa/
