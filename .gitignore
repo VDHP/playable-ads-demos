@@ -17,3 +17,6 @@ NOTES.md
 
 # devflow state (runs, qa screenshots, chrome profile)
 .devflow/
+
+# devflow local secrets
+.env

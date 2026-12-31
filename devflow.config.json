@@ -1,8 +1,8 @@
 {
-  "plugins": ["cocos-playable", "git-release", "qa-browser"],
+  "plugins": ["cocos-playable", "qa-browser", "git-release", "telegram"],
   "dirs": { "tools": "tools", "state": ".devflow" },
   "pipelines": {
-    "deliver": ["build", "pack", "publish-web", "qa", "version", "changelog", "release"],
+    "deliver": ["build", "pack", "publish-web", "qa", "version", "changelog", "release", "notify"],
     "verify": ["qa"]
   },
   "git": { "branch": "master", "remote": "origin", "skipCiMarker": "[skip ci]" },
