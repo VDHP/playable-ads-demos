@@ -135,3 +135,35 @@ Follow-up không blocking còn tồn từ Chunk 3:
   `GH_TOKEN` truyền tay, upload-artifact `.devflow/runs/` + `.devflow/qa/`); cài self-hosted runner
   (labels `windows,cocos`), secrets Telegram; lưu ý `cocos.engine` là path Windows tuyệt đối nên
   runner Linux sẽ `TOOL_MISSING` nếu chạy `build`.
+
+## Chunk 4 — P4 `qa-browser` (ĐÃ MERGE vào master; commit `98ba42d` … `1553ea0`)
+
+4 task: `plugins/qa-browser/lib/server.js` (static server loopback, MIME map §9.4), `lib/cdp.js`
+(CDP page-target socket qua `/json/list`), `plugins/qa-browser/index.js` (stage `qa` 2 probe: http qua
+`ctx.paths.webDir` + `file://` single-file; assert `qa.maxBytes`, console errors, canvas > 0, frames ≥
+`qa.minFrames`/`qa.singleFileMinFrames`; screenshot vào `ctx.paths.qaDir`; check `chrome`) +
+`test/qa.e2e.test.js` (2 test server luôn chạy + 3 test Chrome chỉ khi `DEVFLOW_E2E=1`) +
+`test/fixtures/broken.html`; config P4 slice (`qa-browser`, `deliver` có `qa` giữa publish-web/version,
+thêm pipeline `verify: ["qa"]`); `.gitignore` thêm `.devflow/`.
+
+Đã vá trong lúc làm (review từng task):
+- `server.js`: bọc `decodeURIComponent` (URL `%` lỗi → 400 thay vì chết process) + bọc `onRequest`.
+- `cdp.js`: bọc `JSON.parse`; listener `close` reject mọi `pending` (trước đó `send()` treo mãi); bọc `ws.send`.
+- `index.js` (deviation được duyệt): `Log.entryAdded` bỏ entry có url `/favicon.ico` (Chrome tự xin → QA
+  server 404 → E2E fail dù frame 74/36, canvas ok) và ghi kèm ` <url>` vào message.
+- Trước khi merge: huỷ commit release smoke (`eb7d131`) + tag `jump-dash-v1.0.0` (đó là deliverable P5);
+  thêm `.devflow/` vào `.gitignore`.
+Test: `node --test "devflow/test/*.test.js"` → 75 test: 72 pass / 3 skip / 0 fail; `DEVFLOW_E2E=1` → 5/5.
+
+Follow-up Chunk 4 còn tồn (không blocking): `qa.ignoreConsole` regex áp lên chuỗi đã ghép `<url>`;
+regex hỏng → `STAGE_FAILED` thay vì `CFG_INVALID`; hard cap `qaProbeMs` → lỗi socket không mã;
+timer 15s hardcode (`index.js`, `cdp.js`); `launchChrome` thiếu listener `error`; test gaps
+(`ignoreConsole`, `singleFile:false` thành công, unit `cdp`, `checkChrome` false).
+
+## Chunk 5 — P5 telegram + CI (XONG code trên branch `feat/devflow-p5`, chưa push)
+
+- Task 22 XONG: `plugins/telegram/index.js` + `test/telegram.test.js` (5 test, fetch stub) — commit `80b3722`. `notify --setup` (commandNotify) chưa có test.
+- Task 23 XONG: config cuối (`plugins` = cocos-playable, qa-browser, git-release, telegram; `deliver` 8 stage thêm `notify` cuối), `.gitignore` thêm `.env`, `devflow/README.md` (121 dòng, cảnh báo bảo mật runner ở đầu) — commit `9fc679e`.
+- Task 24 XONG: `.github/workflows/devflow.yml` (chỉ `push` master + `workflow_dispatch`, `clean: false`, `GH_TOKEN` truyền tay, upload-artifact `.devflow/runs/` + `.devflow/qa/`) — commit `ce910e7`.
+- Task 25 CÒN LẠI (thao tác tay, không phải code): cài self-hosted runner (labels `windows,cocos`), `gh secret set TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID`, rồi `node devflow/cli.js notify --setup --write` + `run jump-dash --push` trên `master` để ra release `jump-dash-v1.0.0` đầu tiên.
+- Trạng thái trước Chunk 5: master `1553ea0`, 75 test (72 pass / 3 skip); sau Chunk 5: 80 test (77 pass / 3 skip).
