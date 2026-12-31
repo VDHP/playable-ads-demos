@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
           clean: false
       - name: git identity
-        shell: pwsh
+        shell: powershell
         run: |
           git config user.name "devflow"
           git config user.email "devflow@users.noreply.github.com"
