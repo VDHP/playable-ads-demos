@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "tag": "gate-blaster-v1.0.0",
+  "sourceCommit": "b35cf13",
+  "builtAt": "2026-12-31T08:55:02.006Z",
+  "bytes": {
+    "single": 2213505,
+    "zip": 528576
+  }
+}
