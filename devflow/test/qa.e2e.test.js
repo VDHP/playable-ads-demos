@@ -14,6 +14,10 @@ const { buildPaths } = require('../core/context');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const E2E = process.env.DEVFLOW_E2E === '1';
+// Two probes need this repo's devflow.config.json + real build artifacts. When the framework
+// is vendored into another project (no config at the repo root) those two skip instead.
+const HAS_REPO_CONFIG = fs.existsSync(path.join(REPO_ROOT, 'devflow.config.json'));
+const SKIP_ARTIFACTS = E2E ? (HAS_REPO_CONFIG ? false : 'no devflow.config.json at repo root') : 'set DEVFLOW_E2E=1';
 
 test('contentTypeFor: explicit MIME map, unknown -> octet-stream, query string ignored', () => {
     assert.equal(contentTypeFor('/index.html'), 'text/html; charset=utf-8');
@@ -60,7 +64,7 @@ function qaCtx ({ webDir, packOutDir, slug, singleFile = true, maxBytes = 209715
     };
 }
 
-test('qa: single-file over maxBytes fails before launching Chrome', { skip: !E2E }, async () => {
+test('qa: single-file over maxBytes fails before launching Chrome', { skip: SKIP_ARTIFACTS }, async () => {
     const cfg = loadConfig(path.join(REPO_ROOT, 'devflow.config.json'));
     const paths = buildPaths(cfg, cfg.targets['jump-dash']);
     const ctx = qaCtx({ webDir: paths.webDir, packOutDir: paths.packOutDir, slug: 'jump-dash', maxBytes: 1024 });
@@ -69,7 +73,7 @@ test('qa: single-file over maxBytes fails before launching Chrome', { skip: !E2E
     await assert.rejects(() => registry.getStage('qa').run(ctx), (e) => e.code === 'QA_FAILED' && /maxBytes/.test(e.message));
 });
 
-test('qa: real artifacts pass both probes (http + file)', { skip: !E2E, timeout: 180000 }, async () => {
+test('qa: real artifacts pass both probes (http + file)', { skip: SKIP_ARTIFACTS, timeout: 180000 }, async () => {
     const cfg = loadConfig(path.join(REPO_ROOT, 'devflow.config.json'));
     const paths = buildPaths(cfg, cfg.targets['jump-dash']);
     const ctx = qaCtx({ webDir: paths.webDir, packOutDir: paths.packOutDir, slug: 'jump-dash' });
