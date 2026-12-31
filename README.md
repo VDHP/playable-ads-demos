@@ -1,6 +1,6 @@
 # Playable Ads — Cocos Creator 3.8.8
 
-2 demo playable ads tự dựng bằng **Cocos Creator 3.8.8 CLI** (không cần mở GUI),
+3 demo playable ads tự dựng bằng **Cocos Creator 3.8.8 CLI** (không cần mở GUI),
 đã build, đóng gói theo chuẩn ad network và test thật trên Chrome.
 
 ## Link chơi (GitHub Pages)
@@ -8,6 +8,7 @@
 - Landing + QR: https://vdhp.github.io/playable-ads-demos/
 - Jump Dash: https://vdhp.github.io/playable-ads-demos/demos/jump-dash/
 - Bubble Pop: https://vdhp.github.io/playable-ads-demos/demos/bubble-pop/
+- Gate Blaster (3D): https://vdhp.github.io/playable-ads-demos/demos/gate-blaster/
 - Source: https://github.com/VDHP/playable-ads-demos
 
 ## Deliverables (thứ để gửi đi)
@@ -16,8 +17,10 @@
 |---|---|---|
 | Jump Dash (tap để nhảy) | `demo1-jumpdash/dist/jump-dash-single.html` — 1.8 MB | `demo1-jumpdash/dist/jump-dash.zip` — 0.45 MB |
 | Bubble Pop (bấm bong bóng) | `demo2-bubblepop/dist/bubble-pop-single.html` — 1.8 MB | `demo2-bubblepop/dist/bubble-pop.zip` — 0.45 MB |
+| Gate Blaster (3D bắn súng dọc + cổng nâng cấp) | `demo3-gateblaster/dist/gate-blaster-single.html` — 2.2 MB | `demo3-gateblaster/dist/gate-blaster.zip` — 0.52 MB |
 
-Cả 2 đều **< 2 MB** (giới hạn phổ biến của ad network là 2–5 MB).
+Hai demo 2D đều **< 2 MB**; Gate Blaster 2.2 MB vì engine 3D nặng hơn (ngưỡng `qa.maxBytes`
+của target này được nâng lên 3 MB trong `devflow.config.json`).
 Single-file HTML mở trực tiếp bằng `file://` cũng chạy, không cần server.
 ZIP giải nén ra là chạy (index.html + assets + cocos-js).
 

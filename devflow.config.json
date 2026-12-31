@@ -46,6 +46,26 @@
       },
       "notify": { "label": "Bubble Pop", "url": "https://vdhp.github.io/playable-ads-demos/demos/bubble-pop/" },
       "watch": ["demo2-bubblepop", "demos/bubble-pop", "tools/pack.js"]
+    },
+    "gate-blaster": {
+      "title": "Gate Blaster",
+      "slug": "gate-blaster",
+      "artifacts": { "packOutDir": "demo3-gateblaster/dist", "webDir": "demos/gate-blaster" },
+      "version": {
+        "tagPrefix": "gate-blaster-v",
+        "file": "demos/gate-blaster/version.json",
+        "changelog": "demos/gate-blaster/CHANGELOG.md"
+      },
+      "qa": { "maxBytes": 3145728, "minFrames": 60, "singleFileMinFrames": 30, "timeoutMs": 60000, "singleFile": true, "ignoreConsole": [] },
+      "timeouts": { "buildMs": 1500000 },
+      "cocos": {
+        "projectDir": "demo3-gateblaster",
+        "engine": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+        "sceneMeta": "assets/scene/main.scene.meta",
+        "platform": "web-mobile"
+      },
+      "notify": { "label": "Gate Blaster", "url": "https://vdhp.github.io/playable-ads-demos/demos/gate-blaster/" },
+      "watch": ["demo3-gateblaster", "demos/gate-blaster", "tools/pack.js", "tools/gen_project3d.js"]
     }
   }
 }

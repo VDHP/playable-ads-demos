@@ -7,6 +7,10 @@ demo2-bubblepop/temp/
 demo2-bubblepop/profiles/
 demo1-jumpdash/build/
 demo2-bubblepop/build/
+demo3-gateblaster/library/
+demo3-gateblaster/temp/
+demo3-gateblaster/profiles/
+demo3-gateblaster/build/
 
 # local agent state + personal notes (không publish)
 .reasonix/
