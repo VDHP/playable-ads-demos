@@ -62,7 +62,9 @@ async function stageBuild (ctx) {
     if (res.timedOut) {
         throw new DevflowError('BUILD_FAILED', `Cocos build quá ${ctx.timeouts.buildMs} ms`, { hint: 'Tăng `timeouts.buildMs` trong devflow.config.json.' });
     }
-    if (res.code !== 0) {
+    // Cocos Creator 3.8 CLI: exit 36 = build thành công (32 = tham số sai, 34 = lỗi build).
+    // https://docs.cocos.com/creator/3.8/manual/en/editor/publish/publish-in-command-line.html
+    if (res.code !== 0 && res.code !== 36) {
         throw new DevflowError('BUILD_FAILED', `Cocos build exit ${res.code}`, { hint: res.tail.slice(-5).join(' | ') });
     }
     const indexFile = path.join(ctx.paths.buildDir, 'index.html');

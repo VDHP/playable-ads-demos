@@ -112,3 +112,34 @@ test('build: missing or malformed scene meta raises BUILD_FAILED, not CFG_INVALI
     fs.writeFileSync(path.join(ctx.paths.projectDir, 'assets', 'scene', 'main.scene.meta'), '{ not json');
     await assert.rejects(() => registryWithCocos().getStage('build').run(ctx), (e) => e.code === 'BUILD_FAILED');
 });
+
+test('build: Cocos CLI exit 36 counts as success (3.8), other non-zero codes raise BUILD_FAILED', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'devflow-build36-'));
+    const projectDir = path.join(root, 'proj');
+    fs.mkdirSync(path.join(projectDir, 'assets', 'scene'), { recursive: true });
+    fs.writeFileSync(path.join(projectDir, 'assets', 'scene', 'main.scene.meta'), JSON.stringify({ uuid: 'abc-123' }));
+    const buildDir = path.join(projectDir, 'build', 'web-mobile');
+    fs.mkdirSync(buildDir, { recursive: true });
+    fs.writeFileSync(path.join(buildDir, 'index.html'), '<html>web</html>');
+    const ctx = {
+        root, targetName: 'jump-dash',
+        target: {
+            slug: 'jump-dash', title: 'Jump Dash',
+            artifacts: { packOutDir: 'dist', webDir: 'web' },
+            cocos: { projectDir: 'proj', engine: process.execPath, sceneMeta: 'assets/scene/main.scene.meta', platform: 'web-mobile' },
+            watch: ['proj']
+        },
+        paths: {
+            projectDir, buildDir,
+            packOutDir: path.join(root, 'dist'), webDir: path.join(root, 'web')
+        },
+        exec: async () => ({ code: 36, timedOut: false, tail: ['build Task (web-mobile) Finished'] }),
+        log: { info () {}, step () {}, warn () {}, error () {}, verbose () {} },
+        timeouts: { buildMs: 1000, packMs: 1000, qaProbeMs: 1000, gitMs: 1000 },
+        flags: {}, results: {}
+    };
+    const ok = await registryWithCocos().getStage('build').run(ctx);
+    assert.equal(ok.uuid, 'abc-123');
+    ctx.exec = async () => ({ code: 34, timedOut: false, tail: ['build error'] });
+    await assert.rejects(() => registryWithCocos().getStage('build').run(ctx), (e) => e.code === 'BUILD_FAILED' && /exit 34/.test(e.message));
+});
