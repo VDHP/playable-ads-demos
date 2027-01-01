@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "tag": "gate-blaster-wx-v1.0.0",
+  "sourceCommit": "7c909a7",
+  "builtAt": "2027-01-01T04:32:12.174Z",
+  "bytes": {
+    "single": 2857139,
+    "zip": 916521
+  }
+}
