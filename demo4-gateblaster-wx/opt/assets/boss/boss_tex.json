@@ -1,0 +1,1 @@
+{"name":"boss","imagePath":"boss_tex.png","width":256,"height":512,"SubTexture":[{"name":"body","x":2,"y":2,"width":150,"height":130},{"name":"wing","x":2,"y":136,"width":140,"height":100},{"name":"eye","x":146,"y":136,"width":55,"height":55},{"name":"horn","x":205,"y":136,"width":30,"height":55},{"name":"jaw","x":2,"y":240,"width":95,"height":40}]}

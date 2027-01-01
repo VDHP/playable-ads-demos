@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "c1d2e3f4-0a1b-4c2d-8e3f-4a5b6c7d8e9f",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "sub",
+    "bundleName": "stage",
+    "priority": 5
+  }
+}

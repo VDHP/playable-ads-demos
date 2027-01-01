@@ -1,0 +1,94 @@
+{
+  "heavy": {
+    "total": 15919584,
+    "main": 15919584,
+    "fitsMain": false,
+    "subpackages": {},
+    "byKind": {
+      "data": 707773,
+      "script": 179922,
+      "image": 8291555,
+      "audio": 3011324,
+      "engine": 3729010
+    },
+    "largest": [
+      {
+        "f": "cocos-js/_virtual_cc-CrUhrV61.js",
+        "n": 2868170
+      },
+      {
+        "f": "assets/resources/native/8a/8a0c9204-78a7-476f-8f81-1dc966647da3.wav",
+        "n": 2822444
+      },
+      {
+        "f": "assets/resources/native/66/66567fd2-518d-4270-bb30-48ee460d1cbd.png",
+        "n": 1457430
+      },
+      {
+        "f": "assets/resources/native/4c/4c4e37c9-9fba-40af-bcee-2579757051b3.png",
+        "n": 1030887
+      },
+      {
+        "f": "assets/internal/import/05/05b6c1934.json",
+        "n": 666444
+      },
+      {
+        "f": "cocos-js/assets/bullet.release.wasm-BIzkn7bF.wasm",
+        "n": 469455
+      }
+    ],
+    "textures": {
+      "count": 19,
+      "png": 8265577,
+      "rgba": 28835840
+    }
+  },
+  "opt": {
+    "total": 2601770,
+    "main": 2254626,
+    "fitsMain": true,
+    "subpackages": {
+      "stage": 317901,
+      "boss": 29243
+    },
+    "byKind": {
+      "data": 286726,
+      "script": 182824,
+      "engine": 1779699,
+      "image": 251009,
+      "audio": 101512
+    },
+    "largest": [
+      {
+        "f": "cocos-js/cc.js",
+        "n": 1653777
+      },
+      {
+        "f": "assets/internal/import/06/06dac1851.json",
+        "n": 250218
+      },
+      {
+        "f": "web-adapter.js",
+        "n": 102097
+      },
+      {
+        "f": "subpackages/stage/native/8b/8bfc6530-fdb4-4256-b385-2fe89333fbcf.png",
+        "n": 100889
+      },
+      {
+        "f": "subpackages/stage/native/ea/ea06687b-e38b-4eaf-99a2-1b97cee30434.mp3",
+        "n": 96392
+      },
+      {
+        "f": "game.js",
+        "n": 74113
+      }
+    ],
+    "textures": {
+      "count": 4,
+      "png": 225031,
+      "rgba": 2359296,
+      "astc6x6": 266320
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "__version__": "1.3.9",
+  "bundleConfig": {
+    "custom": {
+      "sub": {
+        "displayName": "subpackage",
+        "configs": {
+          "native": {
+            "preferredOptions": {
+              "isRemote": false,
+              "compressionType": "merge_dep"
+            }
+          },
+          "web": {
+            "preferredOptions": {
+              "isRemote": false,
+              "compressionType": "merge_all_json"
+            }
+          },
+          "miniGame": {
+            "preferredOptions": {
+              "isRemote": false,
+              "compressionType": "subpackage"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -140,6 +140,17 @@ test('build: Cocos CLI exit 36 counts as success (3.8), other non-zero codes rai
     };
     const ok = await registryWithCocos().getStage('build').run(ctx);
     assert.equal(ok.uuid, 'abc-123');
+
+    // cocos.buildOptions được nối nguyên văn vào --build; không khai báo thì không đổi lệnh cũ
+    const seen = [];
+    ctx.exec = async (_cmd, args) => { seen.push(args[args.indexOf('--build') + 1]); return { code: 36, timedOut: false, tail: [] }; };
+    await registryWithCocos().getStage('build').run(ctx);
+    ctx.target.cocos.buildOptions = 'mangleProperties=true;inlineEnum=true';
+    await registryWithCocos().getStage('build').run(ctx);
+    assert.deepEqual(seen, [
+        'platform=web-mobile;debug=false;startScene=abc-123',
+        'platform=web-mobile;debug=false;startScene=abc-123;mangleProperties=true;inlineEnum=true'
+    ]);
     ctx.exec = async () => ({ code: 34, timedOut: false, tail: ['build error'] });
     await assert.rejects(() => registryWithCocos().getStage('build').run(ctx), (e) => e.code === 'BUILD_FAILED' && /exit 34/.test(e.message));
 });

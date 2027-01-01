@@ -1,0 +1,9 @@
+{
+  "name": "gateblaster-wx-tools",
+  "private": true,
+  "description": "Asset generator, build and benchmark tools for the heavy/opt Gate Blaster comparison",
+  "scripts": {
+    "test": "node --experimental-transform-types --no-warnings --test tools/*.test.js"
+  },
+  "devDependencies": { "@breezystack/lamejs": "1.2.7" }
+}

@@ -1,0 +1,247 @@
+{
+  "ver": "1.0.8",
+  "importer": "sprite-atlas",
+  "imported": true,
+  "uuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {
+    "fab18": {
+      "importer": "sprite-frame",
+      "uuid": "38b72230-98e8-4998-b9db-4133be3917b7@fab18",
+      "displayName": "",
+      "id": "fab18",
+      "name": "panel",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 2,
+        "width": 192,
+        "height": 192,
+        "rawWidth": 192,
+        "rawHeight": 192,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a",
+        "atlasUuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "c9228": {
+      "importer": "sprite-frame",
+      "uuid": "38b72230-98e8-4998-b9db-4133be3917b7@c9228",
+      "displayName": "",
+      "id": "c9228",
+      "name": "button",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 198,
+        "width": 160,
+        "height": 160,
+        "rawWidth": 160,
+        "rawHeight": 160,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a",
+        "atlasUuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "210fb": {
+      "importer": "sprite-frame",
+      "uuid": "38b72230-98e8-4998-b9db-4133be3917b7@210fb",
+      "displayName": "",
+      "id": "210fb",
+      "name": "hpbar",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 166,
+        "trimY": 198,
+        "width": 72,
+        "height": 72,
+        "rawWidth": 72,
+        "rawHeight": 72,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a",
+        "atlasUuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "9980d": {
+      "importer": "sprite-frame",
+      "uuid": "38b72230-98e8-4998-b9db-4133be3917b7@9980d",
+      "displayName": "",
+      "id": "9980d",
+      "name": "coin",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 362,
+        "width": 72,
+        "height": 72,
+        "rawWidth": 72,
+        "rawHeight": 72,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a",
+        "atlasUuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "5b7d0": {
+      "importer": "sprite-frame",
+      "uuid": "38b72230-98e8-4998-b9db-4133be3917b7@5b7d0",
+      "displayName": "",
+      "id": "5b7d0",
+      "name": "gun",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 78,
+        "trimY": 362,
+        "width": 72,
+        "height": 72,
+        "rawWidth": 72,
+        "rawHeight": 72,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a",
+        "atlasUuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "atlasTextureName": "ui.png",
+    "format": 3,
+    "uuid": "38b72230-98e8-4998-b9db-4133be3917b7",
+    "textureUuid": "a3fa347e-a695-4e0d-9056-37ec14aef6ee@6c48a"
+  }
+}

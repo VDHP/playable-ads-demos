@@ -66,6 +66,27 @@
       },
       "notify": { "label": "Gate Blaster", "url": "https://vdhp.github.io/playable-ads-demos/demos/gate-blaster/" },
       "watch": ["demo3-gateblaster", "demos/gate-blaster", "tools/pack.js", "tools/gen_project3d.js"]
+    },
+    "gate-blaster-wx": {
+      "title": "Gate Blaster WX",
+      "slug": "gate-blaster-wx",
+      "artifacts": { "packOutDir": "demo4-gateblaster-wx/dist", "webDir": "demos/gate-blaster-wx" },
+      "version": {
+        "tagPrefix": "gate-blaster-wx-v",
+        "file": "demos/gate-blaster-wx/version.json",
+        "changelog": "demos/gate-blaster-wx/CHANGELOG.md"
+      },
+      "qa": { "maxBytes": 4194304, "minFrames": 60, "singleFileMinFrames": 30, "timeoutMs": 60000, "singleFile": true, "ignoreConsole": [] },
+      "timeouts": { "buildMs": 1500000 },
+      "cocos": {
+        "projectDir": "demo4-gateblaster-wx/opt",
+        "engine": "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe",
+        "sceneMeta": "assets/scene/main.scene.meta",
+        "platform": "web-mobile",
+        "buildOptions": "mangleProperties=true;inlineEnum=true"
+      },
+      "notify": { "label": "Gate Blaster WX", "url": "https://vdhp.github.io/playable-ads-demos/demos/gate-blaster-wx/" },
+      "watch": ["demo4-gateblaster-wx/opt", "demos/gate-blaster-wx", "tools/pack.js"]
     }
   }
 }

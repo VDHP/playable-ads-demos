@@ -1,0 +1,11 @@
+node_modules/
+# regenerate with: node tools/make.js heavy
+/heavy/
+/opt/library/
+/opt/temp/
+/opt/profiles/
+/opt/build/
+/opt/build-*
+/report/*.png
+/report/smoke-*.json
+/report/leak-*.json

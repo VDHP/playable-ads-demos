@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playable Ads Demo — Cocos Creator</title>
-<meta name="description" content="3 demo Playable Ads build bằng Cocos Creator 3.8.8: 1 file HTML, endcard CTA, 2 bản 2D dưới 2MB và 1 bản 3D.">
+<meta name="description" content="4 demo Playable Ads build bằng Cocos Creator 3.8.8: 1 file HTML, endcard CTA, 2 bản 2D dưới 2MB và 2 bản 3D.">
 <style>
   :root {
     --bg: #0b1020;
@@ -79,11 +79,11 @@
 
   <header>
     <div class="kicker">Cocos Creator 3.8.8 · Web build · &lt; 2 MB</div>
-    <h1>3 demo Playable Ads</h1>
+    <h1>4 demo Playable Ads</h1>
     <p>
       Dựng hoàn toàn bằng script + code: scene 2D viết tay, build CLI headless,
-      đóng gói 1 file HTML chuẩn ad network. Không dùng asset ảnh/audio —
-      toàn bộ đồ họa vẽ bằng <code>cc.Graphics</code>.
+      đóng gói 1 file HTML chuẩn ad network. Ba demo đầu không dùng asset ảnh/audio;
+      Gate Blaster WX có đủ ảnh, âm thanh, animation để minh họa tối ưu.
     </p>
   </header>
 
@@ -149,6 +149,34 @@
       </div>
       <div class="row">
         <a class="play" href="demos/gate-blaster/index.html">▶ Chơi ngay</a>
+        <div class="qr">
+          <img src="assets/qr-gate-blaster.svg" alt="QR Gate Blaster">
+          <span>quét bằng điện thoại</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gate Blaster WX</h2>
+      <p class="tag">Bản 3D nặng, tối ưu theo chuẩn WeChat Mini Game</p>
+      <ul>
+        <li>Hàng trăm vật thể cùng lúc, boss DragonBones, texture, âm thanh</li>
+        <li>Gói WeChat 15,9 → 2,6 MB nhờ cắt engine, atlas, nén âm thanh; chia 2 subpackage</li>
+        <li>Draw call 632 → 29 nhờ GPU instancing, pool và gộp mesh</li>
+        <li><a class="src" href="https://github.com/VDHP/playable-ads-demos/blob/master/demo4-gateblaster-wx/README.md">Cách làm và số đo trước/sau</a></li>
+      </ul>
+      <div class="meta">
+        <span class="pill">1 file HTML 2.7 MB</span>
+        <span class="pill">zip 0.9 MB</span>
+        <span class="pill">720×1280 dọc</span>
+        <span class="pill">có âm thanh</span>
+      </div>
+      <div class="row">
+        <a class="play" href="demos/gate-blaster-wx/index.html">▶ Chơi ngay</a>
+        <div class="qr">
+          <img src="assets/qr-gate-blaster-wx.svg" alt="QR Gate Blaster WX">
+          <span>quét bằng điện thoại</span>
+        </div>
       </div>
     </div>
 

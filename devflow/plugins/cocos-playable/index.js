@@ -53,10 +53,11 @@ async function stageBuild (ctx) {
         });
     }
     const uuid = sceneUuid(ctx);
+    const extra = ctx.target.cocos.buildOptions ? `;${ctx.target.cocos.buildOptions}` : '';   // vd "mangleProperties=true"
     const started = Date.now();
     const res = await ctx.exec(engine, [
         '--project', ctx.paths.projectDir,
-        '--build', `platform=${ctx.target.cocos.platform};debug=false;startScene=${uuid}`
+        '--build', `platform=${ctx.target.cocos.platform};debug=false;startScene=${uuid}${extra}`
     ], { cwd: ctx.root, timeoutMs: ctx.timeouts.buildMs, verbose: (m) => ctx.log.verbose(m) });
 
     if (res.timedOut) {

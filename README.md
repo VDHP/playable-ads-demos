@@ -9,6 +9,7 @@
 - Jump Dash: https://vdhp.github.io/playable-ads-demos/demos/jump-dash/
 - Bubble Pop: https://vdhp.github.io/playable-ads-demos/demos/bubble-pop/
 - Gate Blaster (3D): https://vdhp.github.io/playable-ads-demos/demos/gate-blaster/
+- Gate Blaster WX (3D, tối ưu theo chuẩn WeChat Mini Game): https://vdhp.github.io/playable-ads-demos/demos/gate-blaster-wx/ — [cách làm và số đo trước/sau](demo4-gateblaster-wx/README.md)
 - Source: https://github.com/VDHP/playable-ads-demos
 
 ## Deliverables (thứ để gửi đi)
